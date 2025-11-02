@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Player - Pantera</title>
+  
+  <!-- Font Awesome biblioteka za ikone -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  
+  <style>
+    /* ========================================
+       OSNOVNO PODEŠAVANJE
+       ======================================== */
+    
+    /* Primenjuje se na SVE elemente */
+    * {
+      margin: 0;           /* Uklanja sve margine */
+      padding: 0;          /* Uklanja sve paddinge */
+      box-sizing: border-box; /* Padding i border se računaju u širinu */
+    }
+
+    /* Body element - cela stranica */
+    body {
+      min-height: 100vh;   /* Minimalna visina = visina ekrana */
+      display: flex;       /* Koristi flexbox za centriranje */
+      justify-content: center; /* Centrira horizontalno */
+      align-items: center; /* Centrira vertikalno */
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      /* Gradijent pozadina - od ljubičaste do ljubičasto-plave */
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;       /* Razmak sa svih strana */
+    }
+
+    /* ========================================
+       MUZIČKI PLAYER - GLAVNA KARTICA
+       ======================================== */
+    
+    .music-player {
+      width: 350px;        /* Širina kartice */
+      background: linear-gradient(135deg, #36e47c 0%, #048c2d 100%);
+      /* Gradijent od svetlo zelene do tamno zelene */
+      border-radius: 20px; /* Zaobljene ivice */
+      padding: 30px;       /* Unutrašnji razmak */
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      /* Senka: pomak 0px horizontalno, 10px vertikalno, 40px blur, tamna boja */
+      transition: all 0.3s ease; /* Glatka animacija za SVE promene */
+    }
+
+    /* HOVER EFEKAT - kada pređeš mišem preko kartice */
+    .music-player:hover {
+      transform: translateY(-10px); /* Pomera karticu 10px NA GORE */
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      /* Povećava senku - više vertikalni pomak, jači blur, tamnija */
+    }
+
+    /* ========================================
+       INFORMACIJE O PESMI (Naslov i Izvođač)
+       ======================================== */
+    
+    .song-info {
+      text-align: center;  /* Centrira tekst */
+      margin-bottom: 25px; /* Razmak ispod */
+    }
+
+    /* Naslov pesme */
+    .song-title {
+      font-size: 24px;     /* Veličina teksta */
+      font-weight: bold;   /* Boldovano */
+      color: #000;         /* Crna boja */
+      margin-bottom: 8px;  /* Razmak ispod */
+      line-height: 1.2;    /* Visina reda (za višelinijski tekst) */
+    }
+
+    /* Ime izvođača */
+    .artist-name {
+      font-size: 18px;
+      font-weight: 600;    /* Srednje boldovano */
+      color: #1a5c1a;      /* Tamno zelena */
+    }
+
+    /* ========================================
+       COVER SLIKA ALBUMA
+       ======================================== */
+    
+    .album-cover {
+      width: 100%;         /* Zauzima celu širinu parent elementa */
+      border-radius: 12px; /* Zaobljene ivice */
+      margin-bottom: 25px; /* Razmak ispod */
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      /* Senka oko slike */
+      transition: transform 0.3s ease; /* Animacija za transform */
+    }
+
+    /* Hover efekat na slici */
+    .album-cover:hover {
+      transform: scale(1.03); /* Uvećava sliku za 3% */
+    }
+
+    /* ========================================
+       PROGRESS BAR (Traka Napretka Pesme)
+       ======================================== */
+    
+    .progress-container {
+      margin-bottom: 20px; /* Razmak ispod */
+    }
+
+    /* Progress bar - pozadina */
+    .progress-bar {
+      width: 100%;
+      height: 6px;         /* Visina trake */
+      background-color: rgba(255, 255, 255, 0.3);
+      /* Poluprozirna bela boja */
+      border-radius: 10px; /* Zaobljene ivice */
+      overflow: hidden;    /* Sakriva sve što izađe van */
+      position: relative;  /* Za pozicioniranje child elemenata */
+      cursor: pointer;     /* Pokazuje da je klikabilno */
+    }
+
+    /* Progress bar - ispunjen deo (koliko je pesma odsvirana) */
+    .progress-fill {
+      height: 100%;        /* Puna visina parent elementa */
+      width: 60%;          /* 60% ispunjeno (može se menjati dinamički) */
+      background: linear-gradient(90deg, #fff, #e0e0e0);
+      /* Beli gradijent */
+      border-radius: 10px;
+      transition: width 0.3s ease; /* Animacija za promenu širine */
+    }
+
+    /* ========================================
+       VREME PESME (Trenutno / Ukupno)
+       ======================================== */
+    
+    .time-info {
+      display: flex;       /* Flexbox layout */
+      justify-content: center; /* Centrira horizontalno */
+      margin-bottom: 25px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #000;
+    }
+
+    /* ========================================
+       KONTROLE PLEJERA (Dugmad)
+       ======================================== */
+    
+    .controls {
+      display: flex;
+      justify-content: center; /* Centrira dugmad */
+      align-items: center;
+      gap: 20px;           /* Razmak između dugmadi */
+    }
+
+    /* Stilizovanje SVIH kontrolnih dugmadi */
+    .control-btn {
+      width: 60px;         /* Širina dugmeta */
+      height: 60px;        /* Visina dugmeta */
+      background-color: rgba(0, 0, 0, 0.2);
+      /* Poluprozirna tamna pozadina */
+      border: none;        /* Bez ivice */
+      border-radius: 50%;  /* Kružni oblik */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;     /* Pokazuje ruku pri hover-u */
+      transition: all 0.3s ease; /* Animacija */
+      color: #000;         /* Boja ikone */
+      font-size: 24px;     /* Veličina ikone */
+    }
+
+    /* PLAY dugme - veće od ostalih */
+    .control-btn.play-btn {
+      width: 70px;
+      height: 70px;
+      background-color: rgba(0, 0, 0, 0.3);
+      /* Tamnija pozadina */
+      font-size: 28px;     /* Veća ikona */
+    }
+
+    /* Hover efekat na dugmadima */
+    .control-btn:hover {
+      background-color: rgba(0, 0, 0, 0.4);
+      /* Tamnija pozadina pri hover-u */
+      transform: scale(1.1); /* Uvećava dugme za 10% */
+    }
+
+    /* Active state - kada klikneš dugme */
+    .control-btn:active {
+      transform: scale(0.95); /* Smanjuje dugme (kao da ga pritiskaš) */
+    }
+
+    /* ========================================
+       RESPONSIVE DESIGN - Za male ekrane
+       ======================================== */
+    
+    /* Primenjuje se kada je širina ekrana manja od 400px */
+    @media (max-width: 400px) {
+      .music-player {
+        width: 100%;       /* Kartica zauzima celu širinu */
+        padding: 20px;     /* Manji padding */
+      }
+
+      .song-title {
+        font-size: 20px;   /* Manji naslov */
+      }
+
+      .artist-name {
+        font-size: 16px;
+      }
+
+      .control-btn {
+        width: 50px;       /* Manja dugmad */
+        height: 50px;
+        font-size: 20px;
+      }
+
+      .control-btn.play-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GLAVNA KARTICA MUSIC PLAYER-A -->
+  <div class="music-player">
+    
+    <!-- INFORMACIJE O PESMI -->
+    <div class="song-info">
+      <!-- Naslov pesme -->
+      <h2 class="song-title">Cowboys from Hell</h2>
+      <!-- Ime benda -->
+      <p class="artist-name">Pantera</p>
+    </div>
+
+    <!-- COVER SLIKA ALBUMA -->
+    <img 
+      src="https://m.media-amazon.com/images/I/91gDINDQ7sL._UF1000,1000_QL80_.jpg" 
+      alt="Cowboys from Hell Album Cover" 
+      class="album-cover"
+    >
+
+    <!-- PROGRESS BAR (Traka napretka) -->
+    <div class="progress-container">
+      <div class="progress-bar">
+        <!-- Ispunjen deo (60% odsviran) -->
+        <div class="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- VREME PESME -->
+    <div class="time-info">
+      <span>2:58</span> <!-- Ukupno trajanje -->
+    </div>
+
+    <!-- KONTROLE (Dugmad za kontrolu) -->
+    <div class="controls">
+      
+      <!-- PREVIOUS dugme - prethodna pesma -->
+      <button class="control-btn prev-btn">
+        <!-- Font Awesome ikona: fas (solid stil) + fa-backward (unazad) -->
+        <i class="fas fa-backward"></i>
+      </button>
+
+      <!-- PLAY dugme - pusti/pauziraj -->
+      <button class="control-btn play-btn">
+        <!-- Font Awesome ikona: fas + fa-play -->
+        <i class="fas fa-play"></i>
+      </button>
+
+      <!-- NEXT dugme - sledeća pesma -->
+      <button class="control-btn next-btn">
+        <!-- Font Awesome ikona: fas + fa-forward (napred) -->
+        <i class="fas fa-forward"></i>
+      </button>
+
+    </div>
+
+  </div>
+
+</body>
+</html>
